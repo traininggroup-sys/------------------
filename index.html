@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اختبار إلكتروني</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        font-weight: 900;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+
+      #login-container button {
+        width: 100%;
+        background-color: #007bff;
+        color: white;
+        padding: 12px 0;
+        font-size: 18px;
+        font-weight: bold;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      #login-container button:hover {
+        background-color: #0056b3;
+      }
+
+      #result {
+        margin-top: 20px;
+        text-align: right;
+      }
+
+      #timer {
+        font-size: 20px;
+        color: red;
+        font-weight: bold;
+      }
+
+      h2 {
+        font-size: 22px;
+        font-weight: 900;
+        color: #000000;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        color: #333333;
+      }
+
+      #next-button {
+        position: absolute;
+        left: 20px;
+        bottom: 20px;
+        padding: 10px 20px;
+        font-weight: 900;
+      }
+
+      .correct-answer {
+        color: green;
+        font-weight: 900;
+      }
+
+      .wrong-answer {
+        color: red;
+        font-weight: 900;
+      }
+
+      ul {
+        list-style-type: none;
+        padding: 0;
+      }
+
+      ul li {
+        margin-bottom: 15px;
+        background-color: #f0f4f8;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+      }
+
+      #result h2,
+      #result h3,
+      #result p {
+        font-weight: 900;
+        color: #000;
+        font-size: 18px;
+        text-align: right;
+      }
+
+      #retry-button {
+        padding: 10px 20px;
+        font-weight: bold;
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+
+      label[lang="en"] {
+        direction: ltr;
+        text-align: left;
+        display: block;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزى</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()">🚀 دخول</button>
+    </div>
+
+    <div class="hidden" id="quiz">
+      <div id="timer">5:00</div>
+      <div id="question-info">السؤال 1 من 20</div>
+      <form id="quizForm">
+        <div id="question-container"></div>
+        <button id="next-button" onclick="nextQuestion(event)" type="button">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div class="hidden" id="result"></div>
+
+    <script>
+      const questions = [
+        {
+          question: "يجب عدم تشويه أهداف الثورة وتحويل الحرية الى فوضى .",
+          options: [
+            "We should not distort the goals of the revolution and turn freedom into chaos.",
+            "We should distort the goals of the revolution and turn freedom into chaos.",
+            "We should not distort the goals of the revolution and turn freedom into free.",
+            "We should not distort the goal of the revolution and turn freedom into chaos.",
+          ],
+          answer:
+            "We should not distort the goals of the revolution and turn freedom into chaos.",
+        },
+        {
+          question: "يجب على شبابنا دفع عجلة التنمية من أجل مستقبل أفضل .",
+          options: [
+            "Our youth should push the acceleration of development for a better future.",
+
+            "Our youth should push the acceleration for development for a better future.",
+            "Our youth should push the acceleration of development for a bad future.",
+          ],
+          answer:
+            "Our youth should push the acceleration of development for a better future.",
+        },
+        {
+          question:
+            "إن إعادة النظر في بنود اتفاقية السلام أصبحت ضرورة ملحة الآن من أجل حماية أرض الوطن .",
+          options: [
+            "Examining the terms of the peace agreement is now an urgent necessity to protect the homeland.",
+            "Re-examining the terms of the peace agreement is now an urgent necessity to protect the homeland.",
+            "Re-examining the turns of the peace agreement is now an urgent necessity to protect the homeland.",
+            "Re-examining the terms of the peace agreement are now an urgent necessity to protect the homeland.",
+          ],
+          answer:
+            "Re-examining the terms of the peace agreement is now an urgent necessity to protect the homeland.",
+        },
+        {
+          question:
+            "يجب أن نتحلى بالصبر والصمود في مواجهة مشاكلنا الاقتصادية الحالية .",
+          options: [
+            "We must be characterized by patience and steadfastness in the face of our current economic problems.",
+            "We must characterized by patience and steadfastness in the face of our current economic problems.",
+            "We must be characterized by patience and steadfastness in the hand of our current economic problems.",
+            "We must be characterized by patience and steadfastness in the face of our current economic problem.",
+          ],
+          answer:
+            "We must be characterized by patience and steadfastness in the face of our current economic problems.",
+        },
+        {
+          question:
+            "لًًقد أصبحت ضرورة ملحة البدء في إنشاء عاصمة جديدة بدلا من القاهرة .",
+          options: [
+            "It has became an urgent need to begin setting up a new capital instead of Cairo.",
+            "It have become an urgent need to begin setting up a new capital instead of Cairo.",
+            "It has become an urgent need to begin setting up a new capital instead of Cairo.",
+            "It has become an urgent need to begin set up a new capital instead of Cairo.",
+          ],
+          answer:
+            "It has become an urgent need to begin setting up a new capital instead of Cairo.",
+        },
+        {
+          question:
+            "إن كل دولة في العالم لها الحق في استخدام الطاقة الذرية للأغراض السلمية.",
+          options: [
+            "Each country in the world has the right to use atomic energy for peaceful purposes.",
+            "Every country in the world has the right to use atomic energy for peaceful purposes.",
+            "Every country in the world have the right to use atomic energy for peaceful purposes.",
+            "Every country in the world has the right to using atomic energy for peaceful purposes.",
+          ],
+          answer:
+            "Every country in the world has the right to use atomic energy for peaceful purposes.",
+        },
+
+        {
+          question:
+            "إن تعاون الشعب مع الحكومة هو السبيل الوحيد لحل كافة مشاكلنا .",
+          options: [
+            "The people’s cooperation with the government is the only way to solve all our problems.",
+            "The people cooperation with the government is the only way to solve all our problems.",
+            "The people’s cooperation with the government are the only way to solve all our problems.",
+            "The people’s cooperation with the government is the only way to dissolve all our problems.",
+          ],
+          answer:
+            "The people’s cooperation with the government is the only way to solve all our problems.",
+        },
+        {
+          question:
+            "إن حسن استغلال ثرواتنا الطبيعية هو الطريق الوحيد لتحقيق الاستقرار الاقتصادي .",
+          options: [
+            "The good use to our natural resources is the only way to achieve economic stability.",
+            "The good use of our natural resources is the only way to achieve economic stability.",
+            "The good use of our nature resources is the only way to achieve economic stability.",
+            "The good use of our natural resources is the only way to achieve economy stability.",
+          ],
+          answer:
+            "The good use of our natural resources is the only way to achieve economic stability.",
+        },
+        {
+          question:
+            "هل تنجح الرياضة في تحقيق السالم العالمي وهذا ما فشلت في تحقيقه الحروب ؟",
+          options: [
+            "Can sport succeed for achieving world peace and this is what war failed to achieve?",
+            "Can sport succeed in achieving world peaceful and this is what war failed to achieve?",
+            "Can sport succeed in achieving world peace and this is what war success to achieve?",
+            "Can sport succeed in achieving world peace and this is what war failed to achieve?",
+          ],
+          answer:
+            "Can sport succeed in achieving world peace and this is what war failed to achieve?",
+        },
+        {
+          question:
+            "ينبغي أن نشجع الشباب على ممارسة الرياضة لمساعدتهم على قضاء اوقات فراغهم.",
+          options: [
+            "We should discourage young people to practice sports to help them spend their free time.",
+            "We should not encourage young people to practice sports to help them spend their free time.",
+            "We should encourage young people to practice sports to help them spend their free time.",
+            "We should encourage old people to practice sports to help them spend their free time.",
+          ],
+          answer:
+            "We should encourage young people to practice sports to help them spend their free time.",
+        },
+        {
+          question:
+            "يجب على الشرطة محاربة جرائم الاعتداء والاغتصاب، والاختطاف، والتزوير، والاحتيال .",
+          options: [
+            "The police must fight crimes of assault, rape, kidnapping, forgery and fraud.",
+            "The police must not fight crimes of assault, rape, kidnapping, forgery and fraud.",
+            "The police must fight crime of assault, rape, kidnapping, forgery and fraud.",
+            "The police must keep crimes of assault, rape, kidnapping, forgery and fraud.",
+          ],
+          answer:
+            "The police must fight crimes of assault, rape, kidnapping, forgery and fraud.",
+        },
+        {
+          question: "لا يمكن أن ينكر أحد دور الرياضة في حياة الأمم والأفراد .",
+          options: [
+            "No one can deny the role of sport in the lives of nations and individuals.",
+            "No one can deny the rule of sport in the lives of nations and individuals.",
+            "No one can deny the role of sport in the live of nations and individuals.",
+            "No one can deny the role of sport in the lives of intentions and individuals.",
+          ],
+          answer:
+            "No one can deny the role of sport in the lives of nations and individuals.",
+        },
+
+        {
+          question:
+            "يعكس تحسين اقتصادنا نتائج إيجابية على حياة المواطن المصري .",
+          options: [
+            "Improving our economy reflects positive results on the lives of the Egyptian citizen.",
+            "Improving our economic reflects positive results on the lives of the Egyptian citizen.",
+            "Improving our economy reflects negative results on the lives of the Egyptian citizen.",
+            "Improving our economy reflects positive results on the life’s of the Egyptian citizen.",
+          ],
+          answer:
+            "Improving our economy reflects positive results on the lives of the Egyptian citizen.",
+        },
+        {
+          question:
+            "تعد المشكلة السكانية أخطر المشاكل التي تواجه بلدنا في الوقت الحالي .",
+          options: [
+            "The population problem are the most serious problem facing our country at this time.",
+            "The pulsations problem is the most serious problem facing our country at this time.",
+            "The population problem is the most serious problem facing our country at this time.",
+            "The pollution problem is the most serious problem facing our country at this time.",
+          ],
+          answer:
+            "The population problem is the most serious problem facing our country at this time.",
+        },
+        {
+          question:
+            "لقد أصبحت مياه الشرب مشكلة عالمية يمكن أن تؤدى الى حروب بين كثير من الدول .",
+          options: [
+            "Drinking water have become a global problem that could lead to wars between many countries.",
+            "Drinking water has become a global problem that could not lead to wars between many countries.",
+            "Drinking water has become a global problem that could lead to wars between many countries.",
+            "Drinking water has become a global problem that could lead to wars between much countries.",
+          ],
+          answer:
+            "Drinking water has become a global problem that could lead to wars between many countries.",
+        },
+        {
+          question:
+            "إن الشباب هم العمود الفقري لتقدم أي أمة لذا يجب الاهتمام بهم .",
+          options: [
+            "Young people is the backbone of the progress of any nation so attention must be paid to them.",
+            "Young people are the backbone of the progress of nation so attention must be paid to them.",
+            "Young people are the backbone of the progress of any nation so attention must not be paid to them.",
+            "Young people are the backbone of the progress of any nation so attention must be paid to them.",
+          ],
+          answer:
+            "Young people are the backbone of the progress of any nation so attention must be paid to them.",
+        },
+
+        {
+          question:
+            "لقد ساهم التقدم العلمي المذهل في حدوث طفرة هائلة في كافة نواحي الحياة .",
+          options: [
+            "The science progress has contributed to making a breakthrough in all aspects of life.",
+            "The scientific progress has contributed to making a breakthrough in all aspects of life.",
+            "The scientist’s progress has contributed to making a breakthrough in all aspects of life.",
+            "The scientific progress have contributed to making a breakthrough in all aspects of life.",
+          ],
+          answer:
+            "The scientific progress has contributed to making a breakthrough in all aspects of life.",
+        },
+
+        {
+          question:
+            "للمكتبة المدرسية دورها الكبير في العملية التعليمية لأنها تحتوي على كنوز المعرفة .",
+          options: [
+            "The school library has its great role in the educational process because they contain the treasures of knowledge.",
+            "The school library have its great role in the educational process because they contain the treasures of knowledge.",
+            "The school library has its great rule in the educational process because they contain the treasures of knowledge.",
+            "The school library has its great role in the education process because they contain the treasures of knowledge.",
+          ],
+          answer:
+            "The school library has its great role in the educational process because they contain the treasures of knowledge.",
+        },
+
+        {
+          question:
+            "إن المتاحف المصرية مليئة بالكنوز المصرية التي يجب الحفاظ عليها .",
+          options: [
+            "The Egyptian Museum are full of Egyptian treasures that must be preserved.",
+            "The Egyptian museums is full of Egyptian treasures that must be preserved.",
+            "The Egyptian museums are full of Egyptian treasures that must not be preserved.",
+            "The Egyptian museums are full of Egyptian treasures that must be preserved.",
+          ],
+          answer:
+            "The Egyptian museums are full of Egyptian treasures that must be preserved.",
+        },
+        {
+          question:
+            "إن البرنامج القومي للتعليم يهدف الى إعداد جيل قادر على مواجهة المستقبل وخلق مجتمع منتج .",
+          options: [
+            "The international program for education aims to prepare a generation which is able to face the future and create a productive society.",
+            "The national program for education aims to reject a generation which is able to face the future and create a productive society.",
+            "The national program for education aims to prepare a generation which is able to face the future and create a productive society.",
+            "The national program for education aims to prepare a generation who are able to face the future and create a productive society.",
+          ],
+          answer:
+            "The national program for education aims to prepare a generation which is able to face the future and create a productive society.",
+        },
+        {
+          question:
+            "تعقد مسابقات اوائل الطلبة في جميع المواد على مستوى الجمهورية وسيمنح الطلاب الفائزون منحة دراسية بالخارج .",
+          options: [
+            "Top form contests are held in all subjects all over the Republic and the winner students will be given a scholarship abroad.",
+            "Top form contests is held in all subjects all over the Republic and the winner students will be given a scholarship abroad.",
+            "Tops form contests are held in all subjects all over the Republic and the winner students will be given a scholarship abroad.",
+          ],
+          answer:
+            "Top form contests are held in all subjects all over the Republic and the winner students will be given a scholarship abroad.",
+        },
+        {
+          question:
+            "إن رغبة مصر في إنشاء مفاعل نووي لا يتنافى أبدًا مع دعوتها لجعل منطقة الشرق الأوسط خالية من أسلحة الدمار الشامل .",
+          options: [
+            "Egypt desire to create a nuclear reactor is never incompatible with its call to make the Middle East a zone free of mass destruction weapons.",
+            "Egypt’s desire to create a nuclear reactor are never incompatible with its call to make the Middle East a zone free of mass destruction weapons.",
+            "Egypt’s desire to create a nuclear reactor is incompatible with its call to make the Middle East a zone free of mass destruction weapons.",
+            "Egypt’s desire to create a nuclear reactor is never incompatible with its call to make the Middle East a zone free of mass destruction weapons.",
+          ],
+          answer:
+            "Egypt’s desire to create a nuclear reactor is never incompatible with its call to make the Middle East a zone free of mass destruction weapons.",
+        },
+        {
+          question:
+            "لقد أصبح استخدام الطاقة النووية في الأغراض السلمية في الصناعة والطب والزراعة ضرورة لا غنى عنها .",
+          options: [
+            "The use of clear energy for peaceful purposes in industry, medicine and agriculture has become indispensable.",
+            "The use of nuclear energy for peaceful purposes in industry, medicine and agriculture has become indispensable.",
+            "The use of nuclear energy for peace purposes in industry, medicine and agriculture has become indispensable.",
+            "The use of nuclear energy for peaceful purposes in industry, medicine and culture has become indispensable.",
+          ],
+          answer:
+            "The use of nuclear energy for peaceful purposes in industry, medicine and agriculture has become indispensable.",
+        },
+        {
+          question:
+            "يجب أن نرشد استهلاكنا من المياه وإلا سوف نواجه مشكلات خطيرة في المستقبل القريب .",
+          options: [
+            "We must rationalize our consumption of water, or we will face serious problems in the near future.",
+            "We must not rationalize our consumption of water, or we will face serious problems in the near future.",
+            "We must rationalize our consumption of water, or we will not face serious problems in the near future.",
+            "We must rationalize our consumption of water, or we will hand serious problems in the near future.",
+          ],
+          answer:
+            "We must rationalize our consumption of water, or we will face serious problems in the near future.",
+        },
+        {
+          question:
+            "إن استصلاح الصحراء سيساعد في زيادة دخلنا القومي وإيجاد فرص عمل للشباب.",
+          options: [
+            "The desert reclamation will help to increase our international income and to create job opportunities for young people.",
+            "The desert reclamation will help to decrease our national income and to create job opportunities for young people.",
+            "The desert reclamation will help to increase our national income and to create job opportunities for young people.",
+            "The desert reclamation will not help to increase our national income and to create job opportunities for young people.",
+          ],
+          answer:
+            "The desert reclamation will help to increase our national income and to create job opportunities for young people.",
+        },
+        {
+          question:
+            "لقد أثبتت مصر على مر تاريخها بأنها بلد التسامح الديني ومهد الحضارات .",
+          options: [
+            "Egypt have shown throughout its history that it is a country of religious tolerance and the cradle of civilizations.",
+            "Egypt has shown throughout its history that it is a country of religion tolerance and the cradle of civilizations.",
+            "Egypt has shown throughout its history that it is a country of religious tolerance and the cradle of civilizations.",
+            "Egypt has show throughout its history that it is a country of religious tolerance and the cradle of civilizations.",
+          ],
+          answer:
+            "Egypt has shown throughout its history that it is a country of religious tolerance and the cradle of civilizations.",
+        },
+        {
+          question:
+            "من أهم أهداف الحكومة توفير فرص عمل لشباب الخريجين الجدد وتحقيق الرخاء والرفاهية .",
+          options: [
+            "One of the most important goal of the government is to provide job opportunities for young graduates and achieve prosperity and welfare.",
+            "One of the most important goals of the government is to provide job opportunities for young graduates and achieve prosperity and welfare.",
+            "One of the most important goals of the government are to provide job opportunities for young graduates and achieve prosperity and welfare.",
+            "One of the most important goals of the government is to provide job opportunities for young graduates and achieve prosperity and welfare.",
+          ],
+          answer:
+            "One of the most important goals of the government is to provide job opportunities for young graduates and achieve prosperity and welfare.",
+        },
+        {
+          question:
+            "يجب أن يكون للحكومة دو رًا كبي رًا في مكافحة كل المعوقات التي تعوق الإنتاج .",
+          options: [
+            "The government should have a major role in the fight of all the obstacles that hinder production.",
+            "The government should have a major rule in the fight against all the obstacles that hinder production.",
+            "The government should have not a major role in the fight against all the obstacles that hinder production.",
+            "The government should have a major role in the fight against all the obstacles that hinder production.",
+          ],
+          answer:
+            "The government should have a major role in the fight against all the obstacles that hinder production.",
+        },
+        {
+          question:
+            "إن مصر بها كافة مقومات السياحة التي يمكن أن تجعلها في مقدمة دول العالم السياحية .",
+          options: [
+            "Egypt have all the elements of tourism which can make it in the forefront of the world tourist countries.",
+            "Egypt has all the elements of tourism which can made it in the forefront of the world tourist countries.",
+            "Egypt has all the elements of tourism which can make it in the freedom of the world tourist countries.",
+            "Egypt has all the elements of tourism which can make it in the forefront of the world tourist countries.",
+          ],
+          answer:
+            "Egypt has all the elements of tourism which can make it in the forefront of the world tourist countries.",
+        },
+        {
+          question:
+            "لم يعد معرض الكتاب وسيلة لبيع الكتب فقط ولكنه أصبح مركزًا للثقافة والفنون والعلوم .",
+          options: [
+            "The Book Fair is longer a way to sell books only, but it has become a center for culture, arts and sciences.",
+            "The Book Fair is not no longer a way to sell books only, but it has become a center for culture, arts and sciences.",
+            "The Book Fair is no longer a way to sell books only, but it has become a center for culture, arts and sciences.",
+            "The Book Fair is no longer a way to sell books only, but it has become a center for agriculture, arts and sciences.",
+          ],
+          answer:
+            "The Book Fair is no longer a way to sell books only, but it has become a center for culture, arts and sciences.",
+        },
+        {
+          question:
+            "للمكتبة المدرسية دورها الكبير في العملية التعليمية لأنها تحتوي على كنوز المعرفة .",
+          options: [
+            "The school library has its great role in the educational process because they contain the treasures of knowledge.",
+            "The school library have its great role in the educational process because they contain the treasures of knowledge.",
+            "The school library has its great rule in the educational process because they contain the treasures of knowledge.",
+            "The school library has its great role in the education process because they contain the treasures of knowledge.",
+          ],
+          answer:
+            "The school library has its great role in the educational process because they contain the treasures of knowledge.",
+        },
+        {
+          question:
+            "تسعى الدولة الى تحسين مرتبات المدرسين وهذا بدوره ينعكس إيجابيا على العملية التعليمية .",
+          options: [
+            "The state seeks to prove teachers’ salaries and this in turn will reflect positively on the educational process.",
+            "The state seeks to improve teachers’ salaries and this in turn will not reflect positively on the educational process.",
+            "The state seeks to prove teachers’ salaries and this in turn will reflect positively on the educational process.",
+            "The state seeks to improve teachers’ salaries and this in turn will reflect positively on the educational process.",
+          ],
+          answer:
+            "The state seeks to improve teachers’ salaries and this in turn will reflect positively on the educational process.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timer;
+      let timeLeft;
+      let userAnswers = [];
+
+      function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [array[i], array[j]] = [array[j], array[i]];
+        }
+      }
+
+      function shuffleQuestions() {
+        shuffle(questions);
+        questions.forEach((q) => shuffle(q.options));
+      }
+
+      function checkPassword() {
+        const passwordInput = document.getElementById("password").value;
+        const durationInput =
+          parseInt(document.getElementById("duration").value) || 10;
+        timeLeft = durationInput * 60;
+
+        if (passwordInput === "27") {
+          shuffleQuestions();
+          document.getElementById("login-container").classList.add("hidden");
+          document.getElementById("quiz").classList.remove("hidden");
+          document.getElementById("result").classList.add("hidden");
+          currentQuestion = 0;
+          score = 0;
+          userAnswers = [];
+          loadQuestion();
+          startTimer();
+        } else {
+          alert("🚫 المحاولة غير صحيحة! تأكد من كتابة كلمة السر بشكل دقيق.");
+        }
+      }
+
+      function loadQuestion() {
+        const questionContainer = document.getElementById("question-container");
+        questionContainer.innerHTML = `
+    <h2 lang="en" dir="ltr">${questions[currentQuestion].question}</h2>
+    ${questions[currentQuestion].options
+      .map(
+        (option) => `
+      <label lang="en" dir="ltr">
+        <input type="radio" name="option" value="${option}" />
+        ${option}
+      </label><br>
+    `,
+      )
+      .join("")}
+  `;
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(event) {
+        event.preventDefault();
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختر إجابة.");
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          clearInterval(timer);
+          showResults();
+        }
+      }
+
+      function showResults(timeUp = false) {
+        document.getElementById("quiz").classList.add("hidden");
+        const resultDiv = document.getElementById("result");
+        resultDiv.classList.remove("hidden");
+
+        const percent = ((score / questions.length) * 100).toFixed(1);
+
+        let feedback = "";
+        if (percent == 100) {
+          feedback = "أنت بطل! برافو عليك 👏";
+        } else if (percent >= 80) {
+          feedback = "ممتاز! واضح إنك مذاكر كويس 💪";
+        } else if (percent >= 60) {
+          feedback = "كويس، بس محتاج تراجع شوية 🙂";
+        } else if (percent >= 40) {
+          feedback = "راجع الدروس تاني وحاول تركز أكتر 📚";
+        } else {
+          feedback = "ابدأ من الأول وراجع كويس، شد حيلك! 💡";
+        }
+
+        let warningMsg = "";
+        if (timeUp && currentQuestion < questions.length) {
+          warningMsg = `
+        <p style="color: red;">⏰ انتهى الوقت قبل إكمال جميع الأسئلة.</p>
+        <p>في المرة الجاية حاول تحل الأسئلة بشكل أسرع علشان تلحق تكمل 💡</p>
+      `;
+        }
+
+        let review = "<h3>مراجعة الإجابات:</h3><ul>";
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const correct = q.answer;
+          const isCorrect = ua === correct;
+          review += `
+        <li>
+          <strong>السؤال ${i + 1}:</strong> ${q.question}<br>
+          إجابتك: <span class="${
+            isCorrect ? "correct-answer" : "wrong-answer"
+          }">${ua}</span><br>
+          الإجابة الصحيحة: <span class="correct-answer">${correct}</span><br>
+          <strong>التفسير:</strong> ${q.explanation || "لا يوجد تفسير."}
+        </li>
+      `;
+        });
+        review += "</ul>";
+
+        resultDiv.innerHTML = `
+      ${warningMsg}
+      <h2>نتيجة الاختبار</h2>
+      <p>${score} من ${questions.length} | النسبة: ${percent}%</p>
+      <p>${feedback}</p>
+      ${review}
+      <button id="retry-button" onclick="location.reload()">إعادة المحاولة</button>
+    `;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          const minutes = Math.floor(timeLeft / 60);
+          const seconds = timeLeft % 60;
+          document.getElementById("timer").textContent = `${minutes}:${
+            seconds < 10 ? "0" : ""
+          }${seconds}`;
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            alert("انتهى الوقت!");
+            showResults(true);
+          }
+        }, 1000);
+      }
+
+      document
+        .getElementById("quizForm")
+        .addEventListener("keypress", function (event) {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            nextQuestion(event);
+          }
+        });
+    </script>
+  </body>
+</html>
